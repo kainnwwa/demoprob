@@ -1,68 +1,43 @@
-from django.shortcuts import render, redirect
-from django.urls import reverse_lazy
-from django.views.generic import CreateView
-from django.contrib.auth import login, authenticate, logout
-from django.contrib import messages
-from .forms import UserWithPhoneCreationForm
-from .models import Application, Course, UserWithPhone
+from django.db import models
+from django.contrib.auth.models import AbstractUser
+from django.core.validators import RegexValidator
 
-class MyRegistrationView(CreateView):
-    form_class = UserWithPhoneCreationForm
-    template_name = "registration.html"
-    success_url = reverse_lazy('login')
 
-def login_view(request):
-    if request.method == 'POST':
-        u = request.POST.get('username')
-        p = request.POST.get('password')
-        user = authenticate(request, username=u, password=p)
-        if user is not None:
-            login(request, user)
-            return redirect('dashboard')
-        else:
-            messages.error(request, "Неверный логин или пароль")
-    return render(request, 'login.html')
+class UserWithPhone(AbstractUser):
+    phone = models.CharField(
+        "Номер телефона",
+        max_length=17,
+        validators=[
+            RegexValidator(
+                regex=r"^\+?[0-9]{10,15}$", 
+                message="Введите корректный номер телефона"
+            )
+        ]
+    )
+  
+    full_name = models.CharField("ФИО", max_length=255, blank=True)
+    birth_date = models.DateField("Дата рождения", null=True, blank=True)
 
-def dashboard_view(request):
-    if not request.user.is_authenticated:
-        return redirect('login')
-        
-    if request.method == 'POST' and 'course_id' in request.POST:
-        Application.objects.create(
-            user=request.user, 
-            course_id=request.POST.get('course_id'), 
-            start_date=request.POST.get('start_date'),
-            payment_method=request.POST.get('payment')
-        )
-        return redirect('dashboard')
+    def __str__(self):
+        return self.username
 
-    if request.method == 'POST' and 'app_id' in request.POST:
-        app = Application.objects.get(id=request.POST.get('app_id'))
-        if app.user == request.user and app.status == 'Обучение завершено':
-            app.review_text = request.POST.get('review_text')
-            app.save()
-        return redirect('dashboard')
+class Course(models.Model):
+    name = models.CharField("Вид транспорта", max_length=100)
+    def __str__(self): return self.name
 
-    apps = Application.objects.filter(user=request.user).order_by('-created_at')
-    courses = Course.objects.all()
-    return render(request, 'dashboard.html', {'apps': apps, 'courses': courses})
-
-def admin_view(request):
-    if request.method == 'POST' and 'login' in request.POST:
-        if request.POST.get('login') == 'Admin26' and request.POST.get('password') == 'Demo20':
-            request.session['is_admin'] = True
-            return redirect('admin_panel')
-        else:
-            messages.error(request, "Неверный логин или пароль администратора")
-            
-    if not request.session.get('is_admin'):
-        return render(request, 'admin_login.html')
-
-    if request.method == 'POST' and 'app_id' in request.POST:
-        app = Application.objects.get(id=request.POST.get('app_id'))
-        app.status = request.POST.get('status')
-        app.save()
-        return redirect('admin_panel')
-
-    apps = Application.objects.all().order_by('-created_at')
-    return render(request, 'admin_panel.html', {'apps': apps})
+class Application(models.Model):
+    STATUS_CHOICES = [
+        ('Новая', 'Новая'),
+        ('Идет обучение', 'Идет обучение'),
+        ('Обучение завершено', 'Обучение завершено')
+    ]
+    
+    user = models.ForeignKey(UserWithPhone, on_delete=models.CASCADE, verbose_name="Пользователь")
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, verbose_name="Курс")
+    start_date = models.DateField("Дата начала")
+    payment = models.CharField("Способ оплаты", max_length=50)
+    status = models.CharField("Статус", max_length=30, choices=STATUS_CHOICES, default='Новая')
+    review = models.TextField("Отзыв", blank=True, null=True)
+    
+    def __str__(self): 
+        return f"Заявка {self.id} - {self.user.username}"

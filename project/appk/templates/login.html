@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход</title>
+    <style>
+        body { font-family: Arial; background: #f0f0f0; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .box { background: white; padding: 20px; border-radius: 8px; width: 350px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input, button { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; }
+        button { background: #0056b3; color: white; border: none; cursor: pointer; }
+        a { display: block; text-align: center; margin-top: 10px; }
+        .error { color: red; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Вход</h2>
+        {% if messages %}
+            {% for m in messages %}<p class="error">{{ m }}</p>{% endfor %}
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Логин" required>
+            <input type="password" name="password" placeholder="Пароль" required>
+            <button type="submit">Войти</button>
+        </form>
+        <a href="{% url 'register' %}">Регистрация</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация</title>
+    <style>
+        body { font-family: Arial; background: #f0f0f0; display: flex; justify-content: center; align-items: center; padding: 20px; margin: 0; }
+        .box { background: white; padding: 20px; border-radius: 8px; width: 350px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input, button { width: 100%; padding: 10px; margin: 5px 0 15px 0; box-sizing: border-box; }
+        button { background: #0056b3; color: white; border: none; cursor: pointer; }
+        a { display: block; text-align: center; margin-top: 10px; }
+        ul.errorlist { color: red; padding: 0; list-style: none; font-size: 12px; margin: 0; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Регистрация</h2>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            {% endfor %}
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <a href="{% url 'login' %}">Уже есть аккаунт? Войти</a>
+    </div>
+</body>
+</html>

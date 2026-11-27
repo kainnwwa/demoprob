@@ -8,10 +8,9 @@ from .models import Application, Course
 
 class MyRegistrationView(CreateView):
     form_class = UserWithPhoneCreationForm
-    template_name = "register.html" 
+    template_name = "register.html"
     success_url = reverse_lazy('login')
 
-# 2. Вход
 def login_view(request):
     if request.method == 'POST':
         u = request.POST.get('username')

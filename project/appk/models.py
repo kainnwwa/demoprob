@@ -2,19 +2,12 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 
-
 class UserWithPhone(AbstractUser):
     phone = models.CharField(
         "Номер телефона",
         max_length=17,
-        validators=[
-            RegexValidator(
-                regex=r"^\+?[0-9]{10,15}$", 
-                message="Введите корректный номер телефона"
-            )
-        ]
+        validators=[RegexValidator(r"^\+?[0-9]{10,15}$", "Введите корректный номер")]
     )
-  
     full_name = models.CharField("ФИО", max_length=255, blank=True)
     birth_date = models.DateField("Дата рождения", null=True, blank=True)
 
@@ -23,7 +16,10 @@ class UserWithPhone(AbstractUser):
 
 class Course(models.Model):
     name = models.CharField("Вид транспорта", max_length=100)
-    def __str__(self): return self.name
+    image = models.ImageField("Фото", upload_to='courses/', blank=True, null=True) 
+    
+    def __str__(self): 
+        return self.name
 
 class Application(models.Model):
     STATUS_CHOICES = [

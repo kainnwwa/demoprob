@@ -1,3 +1,6 @@
 from django.contrib import admin
+from .models import UserWithPhone, Course, Application
 
-# Register your models here.
+admin.site.register(UserWithPhone)
+admin.site.register(Course)
+admin.site.register(Application)
